@@ -15,6 +15,8 @@ const TURNSTILE_ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/sitev
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
 
+const TURNSTILE_NOT_VISITOR_FAULT = ['missing-input-secret', 'invalid-input-secret', 'internal-error'];
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const LEAD_TO =
   process.env.LEAD_TO_EMAIL || 'yashwanth.challa@insurancemasters.biz,mario@insurancemasters.biz';
@@ -79,6 +81,15 @@ export default async function handler(req, res) {
   const challenge = await verifyTurnstile(body['cf-turnstile-response'], req);
   if (!challenge.ok) {
     return json(res, { error: challenge.message, turnstile: true }, 403);
+  }
+
+  // site.js stamps form_render_ts when the page loads, so a request without it
+  // never ran our page's script: it was posted straight at this endpoint. Only
+  // presence is checked, because a visitor's clock can be wrong. This holds even
+  // when Turnstile could not be verified. The visitor sees the reason and number.
+  if (!hasRenderStamp(body.form_render_ts)) {
+    console.warn('[lead] rejected: no form_render_ts, not sent from the site form.');
+    return json(res, { error: 'We could not send your request. Please reload the page and try again.' }, 403);
   }
 
   const lead = {};
@@ -169,7 +180,7 @@ export default async function handler(req, res) {
 // every lead. Once the secret is set, a bad token is always rejected.
 async function verifyTurnstile(token, req) {
   if (!TURNSTILE_SECRET) {
-    console.warn('[lead] TURNSTILE_SECRET_KEY is not set — skipping bot check.');
+    console.error('[lead] TURNSTILE_SECRET_KEY is not set — skipping bot check.');
     return { ok: true, skipped: true };
   }
 
@@ -201,6 +212,12 @@ async function verifyTurnstile(token, req) {
   }
 
   const codes = result['error-codes'] || [];
+  // These mean our key is wrong or Cloudflare had a fault, not that the visitor
+  // failed. Rejecting here would turn away every real customer.
+  if (codes.some((code) => TURNSTILE_NOT_VISITOR_FAULT.includes(code))) {
+    console.error('[lead] Turnstile could not verify, letting the lead through:', codes.join(', '));
+    return { ok: true, skipped: true };
+  }
   console.warn('[lead] Turnstile rejected a submission:', codes.join(', '));
   // Expired or already-used tokens are the common case for real people who
   // left the tab open, and they just need a fresh challenge.
@@ -232,6 +249,7 @@ async function sendNotification(record, serialized, pathname) {
     ['Page', record.source.page],
     ['Location', [record.source.city, record.source.region, record.source.country].filter(Boolean).join(', ')],
     ...Object.entries(record.utm).map(([k, v]) => [k, v]),
+    ['Bot check', record.signals.turnstile === 'passed' ? 'Passed' : 'Not verified (check TURNSTILE_SECRET_KEY)'],
     ['Stored at', pathname],
   ].filter(([, value]) => value);
 
@@ -347,6 +365,11 @@ function clean(value) {
   const text = String(value).replace(/\r\n/g, '\n').trim();
   if (text === 'on') return 'Yes'; // unchecked checkboxes are simply absent
   return text.slice(0, MAX_FIELD_CHARS);
+}
+
+function hasRenderStamp(value) {
+  const stamp = Number(value);
+  return Number.isFinite(stamp) && stamp > 0;
 }
 
 function fillTime(renderedAt, now) {
