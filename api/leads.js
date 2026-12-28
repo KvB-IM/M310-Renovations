@@ -27,6 +27,7 @@ const CSV_COLUMNS = [
   ['service', (r) => r.lead?.service_needed],
   ['message', (r) => r.lead?.message],
   ['consent', (r) => r.lead?.consent],
+  ['sms_marketing', (r) => r.lead?.sms_marketing],
   ['page', (r) => r.source?.page],
   ['city', (r) => r.source?.city],
   ['region', (r) => r.source?.region],

@@ -253,7 +253,12 @@
           </div>
           <div class="sm:col-span-2 flex items-start gap-2">
             <input id="c_consent" name="consent" type="checkbox" required class="mt-1 w-5 h-5" />
-            <label for="c_consent" class="text-sm text-warm/80">I agree to be contacted by M310 Renovations about my project.</label>
+            <label for="c_consent" class="text-sm text-warm/80">I agree to receive calls, texts and emails from M310 Renovations about my project. Message frequency varies. Message and data rates may apply. Reply STOP to opt out of texts or HELP for help. See our <a href="privacy.html" target="_blank" rel="noopener" class="underline">Privacy Policy</a>.</label>
+          </div>
+          <!-- Optional, never pre-ticked. Recorded as sms_marketing in /api/lead. -->
+          <div class="sm:col-span-2 flex items-start gap-2">
+            <input id="c_sms_marketing" name="sms_marketing" type="checkbox" class="mt-1 w-5 h-5" />
+            <label for="c_sms_marketing" class="text-sm text-warm/80">Optional: I also agree to receive marketing texts from M310 Renovations, such as offers and service updates, at the number I provided. These may be sent by an automated system. Consent is not required to get an estimate or buy any service. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</label>
           </div>
           <!-- Cloudflare Turnstile. Site key is public by design; the secret
                lives in TURNSTILE_SECRET_KEY and is checked in /api/lead. -->

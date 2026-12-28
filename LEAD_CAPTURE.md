@@ -121,6 +121,14 @@ verification call.
 If spam still gets through, tighten the Turnstile widget mode in the Cloudflare
 dashboard (Managed → Interactive) — no code change needed.
 
+## Consent
+
+Each form has two checkboxes. `consent` is required, covers calls, texts and
+emails about the project, and is enforced by the server. `sms_marketing` is
+optional and never pre-ticked. Every lead records it as "Yes" or "No", and only
+leads marked "Yes" may be sent marketing texts. Keep the form wording in step
+with the Text Messages & Calls section of `privacy.html`.
+
 ## Local development
 
 ```bash

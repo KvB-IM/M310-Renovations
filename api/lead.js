@@ -45,6 +45,7 @@ const LEAD_FIELDS = {
   service_needed: 'Service needed',
   message: 'Project details',
   consent: 'Consent to contact',
+  sms_marketing: 'Marketing texts',
   brand: 'Brand',
 };
 
@@ -97,6 +98,8 @@ export default async function handler(req, res) {
     const value = clean(body[key]);
     if (value) lead[key] = value;
   }
+  // Always recorded, so a missing opt-in reads as a clear No.
+  lead.sms_marketing = lead.sms_marketing === 'Yes' ? 'Yes' : 'No';
 
   const errors = [];
   if (!lead.full_name) errors.push('full_name');
@@ -104,6 +107,9 @@ export default async function handler(req, res) {
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) errors.push('email');
   if (errors.length) {
     return json(res, { error: 'Please check the highlighted fields.', fields: errors }, 400);
+  }
+  if (lead.consent !== 'Yes') {
+    return json(res, { error: 'Please tick the box agreeing to be contacted.', fields: ['consent'] }, 400);
   }
 
   const now = new Date();
