@@ -72,7 +72,7 @@ const business = {
     postalCode: '29841',
     addressCountry: 'US',
   },
-  geo: { '@type': 'GeoCoordinates', latitude: 33.5018, longitude: -81.9651 },
+  geo: { '@type': 'GeoCoordinates', latitude: 33.5308, longitude: -81.9462 },
   areaServed,
   openingHoursSpecification: [
     {
