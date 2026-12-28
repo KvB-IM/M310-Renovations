@@ -98,11 +98,12 @@ verification call.
   and is verified server-side against Cloudflare before anything is stored.
   A failed or missing token is rejected with `403`.
 
-  Two deliberate fail-open cases, both so a configuration problem can never
-  silently swallow leads: if `TURNSTILE_SECRET_KEY` is unset the check is
-  skipped (with a warning in the logs), and if Cloudflare itself is unreachable
-  the submission proceeds. Every stored record notes which happened under
-  `signals.turnstile`.
+  Deliberate fail-open cases, so a configuration problem can never silently
+  swallow leads: if `TURNSTILE_SECRET_KEY` is unset or wrong the check is
+  skipped (with an error in the logs), and if Cloudflare itself is unreachable
+  or faulty the submission proceeds. Every stored record notes which happened
+  under `signals.turnstile`, and each notification email has a **Bot check**
+  line reading "Passed" or "Not verified".
 
   Tokens are single-use and expire after five minutes, so the widget is reset
   on any failed submission and the visitor gets a fresh one.
@@ -110,8 +111,9 @@ verification call.
   assistive tech. Anything that fills it gets a `200 OK` and is silently dropped,
   so the bot never learns it was caught.
 - **Fill timing** — `form_render_ts` is stamped by JS when the page loads.
-  Submissions under two seconds are recorded with `suspectedBot: true`. This only
-  annotates the record; it never rejects, so a fast real person is never lost.
+  Submissions under two seconds are recorded with `suspectedBot: true`, which only
+  annotates the record. A submission with no stamp at all did not come from the
+  site's form and is rejected with `403`, whether or not Turnstile is configured.
 - **Origin check** — cross-origin POSTs are refused.
 - **Field allowlist** — only the known form fields are persisted, capped at 5,000
   characters each and 32 KB per request.
