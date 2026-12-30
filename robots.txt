@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://m310renovations.com/sitemap.xml
+Sitemap: https://www.m310renovations.com/sitemap.xml

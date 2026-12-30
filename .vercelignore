@@ -7,3 +7,4 @@ tailwind.config.js
 tw-input.css
 *.md
 .git/
+tools/
